@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref } from 'vue'
-import { type Answer, commonQuestions, type GroupId, groups, toAnswers } from '../lib/resume/answers'
+import { allAnswers, answersFromResume, arrange, matches } from '../lib/all-answers'
+import { type Answer, commonQuestions, type GroupId, groups } from '../lib/resume/answers'
 import { FileProblem, readResumeFile } from '../lib/resume/extract'
-import { parseResume } from '../lib/resume/parse'
 import { sampleResume } from '../lib/resume/sample'
 import { type AnswerData, cleanAnswers, emptyAnswers, loadAnswers, newId, saveAnswers } from '../lib/store'
 import { onBackOrForward, type Patch, pushState, replaceState } from '../lib/url-state'
@@ -27,11 +27,8 @@ const unsaved: Record<string, { label: string; value: string }> = {}
 const picker = ref<HTMLInputElement>()
 const labelInput = ref<HTMLInputElement>()
 
-const parsed = computed(() => (data.value.resumeText ? toAnswers(parseResume(data.value.resumeText)) : []))
-const answers = computed<Answer[]>(() => [
-  ...parsed.value.map((a) => ({ ...a, value: data.value.edits[a.id] ?? a.value })),
-  ...data.value.saved.map((a) => ({ ...a, group: 'saved' as const })),
-])
+const parsed = computed(() => answersFromResume(data.value.resumeText))
+const answers = computed(() => allAnswers(parsed.value, data.value))
 const hasAnswers = computed(() => !!data.value.resumeText || data.value.saved.length > 0)
 const showPaste = computed(() => !loaded.value || view.resume || !hasAnswers.value)
 const unanswered = computed(() => {
@@ -41,20 +38,7 @@ const unanswered = computed(() => {
 
 const shown = computed(() => {
   const find = view.find.trim().toLowerCase()
-  const visible = answers.value.filter((a) => (!view.group || a.group === view.group) && (!find || `${a.label} ${a.under ?? ''} ${a.value}`.toLowerCase().includes(find)))
-  return groups
-    .map((group) => {
-      const blocks: { under?: string; key: string; answers: Answer[] }[] = []
-      for (const answer of visible.filter((a) => a.group === group.id)) {
-        // "work-2-title" and "work-2-start" belong to the same job.
-        const key = answer.under ? answer.id.replace(/-[a-z]+$/, '') : group.id
-        const block = blocks.find((b) => b.key === key)
-        if (block) block.answers.push(answer)
-        else blocks.push({ under: answer.under, key, answers: [answer] })
-      }
-      return { ...group, blocks }
-    })
-    .filter((group) => group.blocks.length)
+  return arrange(answers.value.filter((a) => (!view.group || a.group === view.group) && matches(a, find)))
 })
 
 function readView(params: URLSearchParams) {
@@ -120,7 +104,7 @@ function useResume(text: string) {
     problem.value = 'Paste your resume first, or choose a file.'
     return
   }
-  const found = toAnswers(parseResume(text))
+  const found = answersFromResume(text)
   if (!found.length) {
     problem.value = 'No answers were found in that text. Check that the whole resume was pasted.'
     return

@@ -109,7 +109,7 @@ function toSegments(items: PdfItem[]): Segment[] {
     let current: Segment | undefined
     for (const item of row.sort((a, b) => a.x - b.x)) {
       const gap = current ? item.x - current.end : 0
-      if (!current || gap > item.size * 1.5) {
+      if (!current || gap > item.size * 0.42) {
         current = { text: item.text, start: item.x, end: item.x + item.width, y: item.y, size: item.size }
         segments.push(current)
         continue

@@ -2,6 +2,7 @@
 import { computed, onBeforeUnmount, onMounted, reactive, ref } from 'vue'
 import { buildQuery, defaultSearch, googleUrl, type JobSearch, type PeriodId, periods, perks, salaryLimit, searchFromParams, searchToParams, searchWindows } from '../lib/jobs'
 import { loadSearch, saveSearch } from '../lib/store'
+import AnswerPanel from './AnswerPanel.vue'
 import { onBackOrForward, pushState, replaceState } from '../lib/url-state'
 
 // On a slow connection someone can fill the form before this code arrives. Keep what they entered.
@@ -10,7 +11,7 @@ function enteredEarly(): JobSearch | undefined {
   if (!form) return undefined
   const fields = new FormData(form)
   const text = (name: string) => String(fields.get(name) ?? '')
-  const params = new URLSearchParams({ terms: text('terms'), min: text('min'), max: text('max'), period: text('period'), perks: fields.getAll('perks').join(',') })
+  const params = new URLSearchParams({ terms: text('terms'), salary: fields.has('salary') ? '' : 'off', min: text('min'), max: text('max'), period: text('period'), perks: fields.getAll('perks').join(',') })
   return searchFromParams(params)
 }
 
@@ -19,6 +20,8 @@ const search = reactive<JobSearch>(early ?? { ...defaultSearch, perks: [] })
 const loaded = ref(false)
 const showResults = ref(false)
 const problem = ref('')
+// Phones show one side at a time. Wide screens show both.
+const panel = ref<'searches' | 'answers'>('searches')
 
 const results = computed(() =>
   searchWindows(search.period).map((window) => {
@@ -31,7 +34,13 @@ const summary = computed(() => [search.terms, ...perks.filter((p) => search.perk
 function readUrl(params: URLSearchParams) {
   Object.assign(search, searchFromParams(params))
   showResults.value = params.get('show') === '1' && !!search.terms.trim()
+  panel.value = params.get('panel') === 'answers' ? 'answers' : 'searches'
   problem.value = ''
+}
+
+function showPanel(next: 'searches' | 'answers') {
+  panel.value = next
+  pushState({ panel: next === 'answers' ? next : undefined })
 }
 
 /** Typing changes the current address. It does not add Back steps. */
@@ -48,10 +57,19 @@ function setPeriod(period: PeriodId) {
   else replaceState(searchToParams(search))
 }
 
+function setSalary(event: Event) {
+  search.salary = (event.target as HTMLInputElement).checked
+  saveSearch({ ...search })
+  if (showResults.value) pushState(searchToParams(search))
+  else replaceState(searchToParams(search))
+}
+
+const dollars = (n: number) => `$${Number(n || 0).toLocaleString('en-US')}`
+
 function submit() {
   search.min = Number(search.min) || 0
   search.max = Number(search.max) || defaultSearch.max
-  if (search.min > search.max) {
+  if (search.salary && search.min > search.max) {
     problem.value = 'The lowest salary is more than the highest. Swap them to search.'
     return
   }
@@ -70,7 +88,7 @@ function editSearch() {
 let stopListening = () => {}
 onMounted(() => {
   const params = new URLSearchParams(location.search)
-  const known = ['terms', 'min', 'max', 'perks', 'period', 'show']
+  const known = ['terms', 'salary', 'min', 'max', 'perks', 'period', 'show', 'panel']
   if (early && Object.values(searchToParams(early)).some(Boolean)) {
     changed()
   } else if (known.some((key) => params.has(key))) {
@@ -92,6 +110,12 @@ onBeforeUnmount(() => stopListening())
 </script>
 
 <template>
+  <div class="workspace" :data-panel="panel">
+  <div class="panel-switch chips" role="group" aria-label="Show">
+    <button class="chip" type="button" :aria-pressed="panel === 'searches'" @click="showPanel('searches')">Searches</button>
+    <button class="chip" type="button" :aria-pressed="panel === 'answers'" @click="showPanel('answers')">Your answers</button>
+  </div>
+  <div class="searches">
   <section v-if="!showResults" class="first-visit stack">
     <div class="stack-small">
       <h1>Find jobs on company hiring sites</h1>
@@ -102,7 +126,8 @@ onBeforeUnmount(() => stopListening())
         <span class="label">Job</span>
         <input v-model="search.terms" name="terms" required placeholder="Marketing Director" @input="changed">
       </label>
-      <div class="pair">
+      <div class="row"><label class="chip"><input type="checkbox" name="salary" :checked="search.salary" @change="setSalary">Search by salary</label></div>
+      <div v-if="search.salary" class="pair">
         <label class="field">
           <span class="label">Lowest salary</span>
           <input v-model.number="search.min" name="min" type="number" inputmode="numeric" min="0" :max="salaryLimit" step="any" @input="changed">
@@ -140,6 +165,7 @@ onBeforeUnmount(() => stopListening())
         <label v-for="p in periods" :key="p.id" class="chip"><input type="radio" name="period" :value="p.id" :checked="search.period === p.id" @change="setPeriod(p.id)">{{ p.label }}</label>
       </div>
     </fieldset>
+    <div class="row"><label class="chip"><input type="checkbox" :checked="search.salary" @change="setSalary">Salary {{ dollars(search.min) }} to {{ dollars(search.max) }}</label></div>
     <p class="muted small">Each one opens a Google search of hiring sites for that stretch of time.</p>
     <ul class="answers">
       <li v-for="result in results" :key="result.after" class="answer">
@@ -150,4 +176,7 @@ onBeforeUnmount(() => stopListening())
       </li>
     </ul>
   </section>
+  </div>
+  <AnswerPanel />
+  </div>
 </template>

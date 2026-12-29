@@ -32,6 +32,8 @@ export type PeriodId = (typeof periods)[number]['id']
 
 export interface JobSearch {
   terms: string
+  /** Whether to put the salary range in the Google search. */
+  salary: boolean
   min: number
   max: number
   perks: string[]
@@ -43,6 +45,7 @@ export const salaryLimit = 900_000
 
 export const defaultSearch: JobSearch = {
   terms: '',
+  salary: true,
   min: 70_000,
   max: 250_000,
   perks: [],
@@ -107,7 +110,7 @@ export function buildQuery(search: JobSearch, window?: SearchWindow): string {
   const parts = [
     search.terms.trim().replace(/\s+/g, ' '),
     ...perks.filter((p) => search.perks.includes(p.id)).map((p) => p.label),
-    `${min}..${max}`,
+    search.salary ? `${min}..${max}` : '',
     `( ${hrSites.map((site) => `site:${site}`).join(' OR ')} )`,
   ]
   if (window?.before) parts.push(`before:${window.before}`)
@@ -126,6 +129,7 @@ export function searchFromParams(params: URLSearchParams): JobSearch {
   const period = params.get('period')
   return {
     terms: params.get('terms') ?? '',
+    salary: params.get('salary') !== 'off',
     min: number('min', defaultSearch.min),
     max: number('max', defaultSearch.max),
     perks: (params.get('perks') ?? '').split(',').filter((id) => perks.some((p) => p.id === id)),
@@ -139,6 +143,7 @@ export function searchToParams(search: JobSearch): Record<string, string | undef
     search[key] === defaultSearch[key] ? undefined : String(search[key])
   return {
     terms: search.terms || undefined,
+    salary: search.salary ? undefined : 'off',
     min: changed('min'),
     max: changed('max'),
     perks: search.perks.join(',') || undefined,

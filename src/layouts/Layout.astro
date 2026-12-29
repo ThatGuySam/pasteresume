@@ -6,8 +6,10 @@ interface Props {
   description: string
   /** Storage key that means this visitor has saved work on this page. */
   savedKey?: string
+  /** Room for a sidebar. */
+  wide?: boolean
 }
-const { title, description, savedKey = '' } = Astro.props
+const { title, description, savedKey = '', wide = false } = Astro.props
 const path = Astro.url.pathname.replace(/(?:index)?\.html$/, '').replace(/(.)\/$/, '$1')
 const canonical = new URL(path, Astro.site).href
 const image = new URL('/og.png', Astro.site).href
@@ -36,7 +38,7 @@ const nav = [
     <meta name="twitter:card" content="summary_large_image" />
     <script is:inline src="/early.js"></script>
   </head>
-  <body>
+  <body class:list={[{ wide }]}>
     <header class="wrap site-header">
       <a class="logo" href="/">🧑‍💻 Paste Resume</a>
       <nav class="site-nav" aria-label="Main">

@@ -114,14 +114,40 @@ a.copy:visited .state { color: var(--muted); }
 .toast { pointer-events: auto; display: flex; align-items: center; gap: 1rem; max-inline-size: 32rem; padding: 0.75rem 1rem; border-radius: 0.75rem; corner-shape: squircle; background: light-dark(oklch(24% 0.04 266), oklch(94% 0.012 266)); color: light-dark(oklch(97% 0.005 266), oklch(22% 0.04 266)); font-weight: 550; box-shadow: 0 8px 24px oklch(0 0 none / 0.25); }
 .toast button { min-block-size: 2.75rem; margin-block: -0.5rem; padding-inline: 0.5rem; border: 0; background: none; font-weight: 700; text-decoration: underline; text-underline-offset: 0.2em; }
 
+.wide .wrap { max-inline-size: 68rem; }
+.workspace { display: grid; gap: 1.5rem; }
+.side { display: flex; flex-direction: column; gap: 0.875rem; }
+.side-link { font-size: 0.875rem; font-weight: 600; padding: 0.625rem 0.5rem; }
+.side-list { display: grid; gap: 1.25rem; align-content: start; }
+.side-group { display: grid; gap: 0.375rem; }
+.side-group h3 { font-size: 0.875rem; margin-block-start: 0.375rem; }
+.side-group ul { background: var(--card); border: 1px solid var(--line); border-radius: 0.75rem; corner-shape: squircle; overflow: clip; }
+.side-group li + li { border-block-start: 1px solid var(--line); }
+.mini { inline-size: 100%; min-block-size: 3.25rem; display: grid; grid-template-columns: 1fr auto; column-gap: 0.75rem; align-items: center; padding: 0.4375rem 0.875rem; border: 0; background: none; text-align: start; }
+.mini .label { font-size: 0.8125rem; line-height: 1.3; }
+.mini-value { grid-column: 1; font-size: 0.9375rem; line-height: 1.35; white-space: nowrap; overflow: clip; text-overflow: ellipsis; }
+.mini .state { grid-column: 2; grid-row: 1 / span 2; color: var(--brand-text); font-weight: 600; font-size: 0.875rem; min-inline-size: 3.375rem; text-align: end; }
+.mini.copied { background: color-mix(in oklch, var(--brand) 14%, transparent); }
+.mini:focus-visible { outline-offset: -3px; }
+.as-button { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; align-self: start; }
+@media (width < 56rem) {
+  .workspace[data-panel='searches'] .side, .workspace[data-panel='answers'] .searches { display: none; }
+}
+@media (width >= 56rem) {
+  .workspace { grid-template-columns: 1fr 22rem; gap: 2.5rem; align-items: start; }
+  .panel-switch { display: none; }
+  .side { position: sticky; inset-block-start: 1rem; max-block-size: calc(100dvh - 2rem); }
+  .side-list { overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; margin-inline-end: -0.75rem; padding-inline-end: 0.75rem; }
+}
+
 .prose { display: grid; gap: 1rem; }
 .prose h2 { margin-block-start: 0.75rem; }
 
 /* The page is built as the first-visit screen. Hide it for people with saved work until their own view is ready. */
 [data-returning] .first-visit { visibility: hidden; }
 
-:is(.button, .chip, .copy, .edit, .site-nav a, .site-nav button):active { opacity: 0.65; }
+:is(.button, .chip, .copy, .mini, .edit, .site-nav a, .site-nav button):active { opacity: 0.65; }
 @media (hover: hover) and (pointer: fine) {
-  .button:not(.primary):hover, .chip:hover, .copy:hover, .edit:hover, .site-nav :is(a, button):hover { background: color-mix(in oklch, var(--brand) 10%, transparent); }
+  .button:not(.primary):hover, .chip:hover, .copy:hover, .mini:hover, .edit:hover, .site-nav :is(a, button):hover { background: color-mix(in oklch, var(--brand) 10%, transparent); }
   .button.primary:hover { background: var(--brand-hover); }
 }

@@ -297,3 +297,78 @@ Available on request`
     ['Stocker', 'Walmart', '2019', '2021'],
   ])
 })
+
+test('reads "Title / Company / Place / Dates" headers beside a sidebar', () => {
+  const text = `Email: robin@example.com\tGitHub: robin-example
+Robin Diaz
+Website: robin.example.com\tSkills: skills.example.com
+
+Engineer who builds tools for small teams, and who has run a small paid product alone since 2020. I also teach
+evening classes.
+
+Skills
+
+Frontend
+TypeScript\tVue
+HTML
+
+Languages
+Python\tSQL
+Go
+
+Tools
+Docker
+Linux
+
+Education
+Green Country Technology Center
+Web Design
+2009–2012
+
+Community
+Board member
+
+Experience
+Consulting Engineer / Robin Diaz Consulting / Remote / 2011–Present
+Independent product and client work:
+- Closed 90 issues from
+2020 to 2022, guiding contributors
+- Taught a cohort (October–December 2025).
+Head of Engineering / Sample House / Tulsa, OK / 2022–2026
+Built the platform.`
+  const r = parseResume(text)
+  expect(jobsOf(text)).toEqual([
+    ['Consulting Engineer', 'Robin Diaz Consulting', '2011', 'Present'],
+    ['Head of Engineering', 'Sample House', '2022', '2026'],
+  ])
+  expect(r).toMatchObject({ name: 'Robin Diaz', headline: '', skills: ['TypeScript', 'Vue', 'HTML', 'Python', 'SQL', 'Go', 'Docker', 'Linux'] })
+  expect(r.summary).toMatch(/evening classes\.$/)
+  expect(r.schools).toMatchObject([{ school: 'Green Country Technology Center', field: 'Web Design', start: '2009', end: '2012' }])
+})
+
+test('reads a Markdown resume', () => {
+  const text = `# Robin Diaz
+
+Product Engineer | [robin@example.com](mailto:robin@example.com)
+
+## Selected Experience
+
+### Sample API | **Founder and Principal Engineer**
+
+February 2020 to present
+
+- Built the billing system.
+
+### Robin Diaz Consulting | Consulting Engineer
+
+January 2011 to present. Alongside product work.
+
+Advised clients.`
+  const r = parseResume(text)
+  expect(r).toMatchObject({ name: 'Robin Diaz', headline: 'Product Engineer', email: 'robin@example.com' })
+  expect(jobsOf(text)).toEqual([
+    ['Founder and Principal Engineer', 'Sample API', 'February 2020', 'Present'],
+    ['Consulting Engineer', 'Robin Diaz Consulting', 'January 2011', 'Present'],
+  ])
+  expect(r.jobs[1].description).toBe('Alongside product work.\nAdvised clients.')
+})
