@@ -48,5 +48,6 @@ If single-site searches also leak, try Google's [Programmable Search Engine](htt
 - Code files read: none. The question is about a search service's behavior.
 - Skill file hash: 14a1b078fcb5. Run ID: unavailable. Category: product behavior.
 - Reopened for this memo: Advanced Search, SerpApi status, SerpApi issue 4314. Other claims rest on the logs.
+- Reddit, second try: a Gemini agent in Antigravity opened no threads. It only got search summaries with no links, dates or quotes, so nothing from it is used here.
 - Gaps: Reddit refused access, Google's Help Community loaded only in part, and the Wayback Machine refused, so Common Crawl copies were used.
 - Unresolved: single-site searches in a signed-in browser, and whether dates also cause empty results.
