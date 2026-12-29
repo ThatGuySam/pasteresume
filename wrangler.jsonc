@@ -1,0 +1,16 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "pasteresume",
+  "account_id": "8d4ef8fe891f53e5658d3fdd5a4c7630",
+  "main": "src/worker.ts",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page",
+    // Hashed files skip the Worker.
+    "run_worker_first": ["/*", "!/_astro/*"]
+  },
+  "workers_dev": true
+}

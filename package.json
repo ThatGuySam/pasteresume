@@ -1,61 +1,26 @@
 {
-  "name": "@onwidget/astrowind",
-  "description": "A template to make your website using Astro + Tailwind CSS.",
-  "version": "0.9.8",
+  "name": "pasteresume",
+  "description": "Paste your resume once, then copy the answers into any job form.",
+  "version": "2.0.0",
   "private": true,
+  "type": "module",
   "scripts": {
-    "test": "vitest",
     "dev": "astro dev",
-    "start": "astro dev",
     "build": "astro build",
-    "preview": "astro preview",
-    "astro": "astro",
-    "format": "eslint . --ext .js,.ts,.astro --fix",
-    "lint:eslint": "eslint . --ext .js,.ts,.astro",
-    "subfont": "subfont -ir --no-fallbacks --silent --root dist"
-  },
-  "devDependencies": {
-    "@antfu/eslint-config": "^0.35.1",
-    "@astrojs/image": "0.13.0",
-    "@astrojs/mdx": "^0.15.0",
-    "@astrojs/partytown": "^1.0.3",
-    "@astrojs/rss": "^2.1.0",
-    "@astrojs/sitemap": "^1.0.0",
-    "@astrojs/tailwind": "3.0.0",
-    "@astrolib/analytics": "^0.3.0",
-    "@astrolib/seo": "^0.3.0",
-    "@fontsource/inter": "^4.5.15",
-    "@tailwindcss/typography": "^0.5.9",
-    "@typescript-eslint/eslint-plugin": "^5.50.0",
-    "@typescript-eslint/parser": "^5.50.0",
-    "astro": "2.0.6",
-    "astro-compress": "2.3.6",
-    "astro-icon": "^0.8.0",
-    "eslint": "^8.33.0",
-    "eslint-plugin-astro": "^0.23.0",
-    "eslint-plugin-jsx-a11y": "^6.7.1",
-    "limax": "^2.1.0",
-    "mdast-util-to-string": "^3.1.1",
-    "prettier": "^2.8.3",
-    "prettier-plugin-astro": "^0.8.0",
-    "reading-time": "^1.5.0",
-    "sharp": "^0.31.3",
-    "subfont": "^6.12.4",
-    "svgo": "2.8.0",
-    "tailwindcss": "^3.2.4",
-    "typescript": "^4.9.5",
-    "vitest": "^0.28.4"
-  },
-  "engines": {
-    "node": ">=16.12.0"
+    "preview": "wrangler dev",
+    "test": "vitest run",
+    "deploy": "bun run test && bun run build && wrangler deploy"
   },
   "dependencies": {
-    "@astrojs/vue": "^2.0.1",
-    "@tailwindcss/forms": "^0.5.3",
-    "chrono-node": "^2.5.0",
-    "unstorage": "^1.0.1",
-    "uuid": "^9.0.0",
-    "vite-tsconfig-paths": "^4.0.5",
-    "vue": "^3.2.30"
+    "@astrojs/vue": "^7.1.7",
+    "@fontsource-variable/inter": "^5.2.0",
+    "astro": "^7.5.4",
+    "fflate": "^0.8.4",
+    "pdfjs-dist": "5.4.296",
+    "vue": "^3.5.48"
+  },
+  "devDependencies": {
+    "vitest": "^5.1.2",
+    "wrangler": "^4.177.0"
   }
 }

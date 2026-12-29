@@ -1,19 +1,12 @@
 ---
-import { SITE } from '~/config.mjs'
-import Layout from '~/layouts/PageLayout.astro'
-import Queries from '~/components/queries.vue'
-
-const meta = {
-  title: SITE.title,
-  description: SITE.description,
-  dontUseTitleTemplate: true,
-};
+import Answers from '../components/Answers.vue'
+import Layout from '../layouts/Layout.astro'
 ---
 
-<Layout {meta}>
-    <div>
-        <Queries
-            client:load
-        />
-    </div>
+<Layout
+  title="Paste Resume: copy your resume into any job application"
+  description="Paste your resume once and get a copy button for every answer job forms ask for. Free, and your resume never leaves your browser."
+  savedKey="pasteresume:answers"
+>
+  <Answers client:load />
 </Layout>

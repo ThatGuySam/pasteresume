@@ -1,0 +1,65 @@
+---
+import '../styles/global.css'
+
+interface Props {
+  title: string
+  description: string
+  /** Storage key that means this visitor has saved work on this page. */
+  savedKey?: string
+}
+const { title, description, savedKey = '' } = Astro.props
+const path = Astro.url.pathname.replace(/(?:index)?\.html$/, '').replace(/(.)\/$/, '$1')
+const canonical = new URL(path, Astro.site).href
+const image = new URL('/og.png', Astro.site).href
+const nav = [
+  { href: '/', label: 'Answers' },
+  { href: '/jobs', label: 'Find jobs' },
+]
+---
+
+<!doctype html>
+<html lang="en" data-saved-key={savedKey}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content={image} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script is:inline src="/early.js"></script>
+  </head>
+  <body>
+    <header class="wrap site-header">
+      <a class="logo" href="/">🧑‍💻 Paste Resume</a>
+      <nav class="site-nav" aria-label="Main">
+        {nav.map((item) => <a href={item.href} aria-current={path === item.href ? 'page' : undefined}>{item.label}</a>)}
+        <button type="button" id="theme" aria-label="Switch between light and dark">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4" /><path d="M12 3v1M12 20v1M3 12h1M20 12h1M5.6 5.6l.7.7M17.7 17.7l.7.7M5.6 18.4l.7-.7M17.7 6.3l.7-.7" /></svg>
+        </button>
+      </nav>
+    </header>
+    <main class="wrap"><slot /></main>
+    <footer class="wrap site-footer">
+      <a href="/privacy">Privacy</a>
+      <a href="https://github.com/ThatGuySam/pasteresume">Source code</a>
+    </footer>
+    <script>
+      document.getElementById('theme')?.addEventListener('click', () => {
+        const root = document.documentElement
+        const dark = root.dataset.theme ? root.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches
+        root.dataset.theme = dark ? 'light' : 'dark'
+        try {
+          localStorage.theme = root.dataset.theme
+        } catch {}
+      })
+    </script>
+  </body>
+</html>
