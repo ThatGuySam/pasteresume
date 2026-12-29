@@ -110,7 +110,7 @@ export function buildQuery(search: JobSearch, window?: SearchWindow): string {
   const parts = [
     search.terms.trim().replace(/\s+/g, ' '),
     ...perks.filter((p) => search.perks.includes(p.id)).map((p) => p.label),
-    search.salary ? `${min}..${max}` : '',
+    search.salary ? `$${min}..$${max}` : '',
     `( ${hrSites.map((site) => `site:${site}`).join(' OR ')} )`,
   ]
   if (window?.before) parts.push(`before:${window.before}`)

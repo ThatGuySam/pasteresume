@@ -31,10 +31,10 @@ test('windows leave no day uncovered', () => {
 
 test('builds the Google search', () => {
   const query = buildQuery(search, searchWindows('1m', now)[1])
-  expect(query).toBe('marketing director Remote 70000..250000 ( site:greenhouse.io OR site:breezy.hr OR site:jobs.lever.co OR site:apply.workable.com OR site:bamboohr.com OR site:jobs.ashbyhq.com ) before:2026-12-01 after:2026-10-31')
+  expect(query).toBe('marketing director Remote $70000..$250000 ( site:greenhouse.io OR site:breezy.hr OR site:jobs.lever.co OR site:apply.workable.com OR site:bamboohr.com OR site:jobs.ashbyhq.com ) before:2026-12-01 after:2026-10-31')
   expect(new URL(googleUrl(query)).searchParams.get('q')).toBe(query)
   expect(buildQuery({ ...search, salary: false })).not.toContain('..')
-  expect(buildQuery({ ...search, max: 5_000_000 })).toContain('70000..900000')
+  expect(buildQuery({ ...search, max: 5_000_000 })).toContain('$70000..$900000')
 })
 
 test('a search survives the trip through the address bar', () => {
