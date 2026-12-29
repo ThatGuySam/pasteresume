@@ -30,22 +30,21 @@ test('windows leave no day uncovered', () => {
 })
 
 test('builds the Google search', () => {
-  const query = buildQuery(search, searchWindows('1m', now)[1])
-  expect(query).toBe('marketing director Remote $70000..$250000 ( site:greenhouse.io OR site:breezy.hr OR site:jobs.lever.co OR site:apply.workable.com OR site:bamboohr.com OR site:jobs.ashbyhq.com ) before:2026-12-01 after:2026-10-31')
+  const query = buildQuery(search, 'jobs.lever.co', searchWindows('1m', now)[1])
+  expect(query).toBe('marketing director Remote salary OR "pay range" site:jobs.lever.co before:2026-12-01 after:2026-10-31')
   expect(new URL(googleUrl(query)).searchParams.get('q')).toBe(query)
-  expect(buildQuery({ ...search, salary: false })).not.toContain('..')
-  expect(buildQuery({ ...search, max: 5_000_000 })).toContain('$70000..$900000')
+  expect(buildQuery({ ...search, salary: false }, 'breezy.hr')).toBe('marketing director Remote site:breezy.hr')
 })
 
 test('a search survives the trip through the address bar', () => {
-  const full = { terms: 'nurse & "night shift"', salary: false, min: 50_000, max: 120_000, perks: ['remote', '401k'], period: '6m' as const }
+  const full = { terms: 'nurse & "night shift"', salary: false, perks: ['remote', '401k'], period: '6m' as const }
   const params = new URLSearchParams(Object.entries(searchToParams(full)).filter((e): e is [string, string] => !!e[1]))
   expect(searchFromParams(new URLSearchParams(params.toString()))).toEqual(full)
-  expect(searchFromParams(new URLSearchParams('period=nope&min=abc&perks=x'))).toEqual(defaultSearch)
+  expect(searchFromParams(new URLSearchParams('period=nope&min=80000&perks=x'))).toEqual(defaultSearch)
 })
 
 test('reads searches saved by version 1', () => {
   expect(searchFromV1Query('Marketing Director Remote 80000..200000 ( site:greenhouse.io OR site:breezy.hr )')).toEqual({
-    ...defaultSearch, terms: 'Marketing Director', perks: ['remote'], min: 80_000, max: 200_000,
+    ...defaultSearch, terms: 'Marketing Director', perks: ['remote'],
   })
 })

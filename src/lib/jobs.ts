@@ -1,12 +1,13 @@
 // Builds Google searches that only look at company hiring sites.
 
+// Google can let other sites in when one search lists several, so each gets its own.
 export const hrSites = [
-  'greenhouse.io',
-  'breezy.hr',
-  'jobs.lever.co',
-  'apply.workable.com',
-  'bamboohr.com',
-  'jobs.ashbyhq.com',
+  { name: 'Greenhouse', host: 'greenhouse.io' },
+  { name: 'Lever', host: 'jobs.lever.co' },
+  { name: 'Ashby', host: 'jobs.ashbyhq.com' },
+  { name: 'Workable', host: 'apply.workable.com' },
+  { name: 'BambooHR', host: 'bamboohr.com' },
+  { name: 'Breezy', host: 'breezy.hr' },
 ]
 
 export const perks = [
@@ -32,22 +33,15 @@ export type PeriodId = (typeof periods)[number]['id']
 
 export interface JobSearch {
   terms: string
-  /** Whether to put the salary range in the Google search. */
+  /** Whether to look only for posts that mention pay. */
   salary: boolean
-  min: number
-  max: number
   perks: string[]
   period: PeriodId
 }
 
-// Above this, Google's number range starts matching things that are not salaries.
-export const salaryLimit = 900_000
-
 export const defaultSearch: JobSearch = {
   terms: '',
   salary: true,
-  min: 70_000,
-  max: 250_000,
   perks: [],
   period: '1m',
 }
@@ -104,14 +98,13 @@ export function searchWindows(periodId: PeriodId, now = new Date()): SearchWindo
   return windows
 }
 
-export function buildQuery(search: JobSearch, window?: SearchWindow): string {
-  const max = Math.min(search.max || salaryLimit, salaryLimit)
-  const min = Math.min(search.min || 0, max)
+export function buildQuery(search: JobSearch, host: string, window?: SearchWindow): string {
   const parts = [
     search.terms.trim().replace(/\s+/g, ' '),
     ...perks.filter((p) => search.perks.includes(p.id)).map((p) => p.label),
-    search.salary ? `$${min}..$${max}` : '',
-    `( ${hrSites.map((site) => `site:${site}`).join(' OR ')} )`,
+    // Google's number range finds nothing here. See docs/research/google-operators-2026-12-29.md.
+    search.salary ? 'salary OR "pay range"' : '',
+    `site:${host}`,
   ]
   if (window?.before) parts.push(`before:${window.before}`)
   if (window) parts.push(`after:${window.after}`)
@@ -122,16 +115,10 @@ export const googleUrl = (query: string) =>
   `https://www.google.com/search?q=${encodeURIComponent(query).replace(/%20/g, '+')}`
 
 export function searchFromParams(params: URLSearchParams): JobSearch {
-  const number = (key: string, fallback: number) => {
-    const value = Number(params.get(key))
-    return params.get(key) && Number.isFinite(value) && value >= 0 ? value : fallback
-  }
   const period = params.get('period')
   return {
     terms: params.get('terms') ?? '',
     salary: params.get('salary') !== 'off',
-    min: number('min', defaultSearch.min),
-    max: number('max', defaultSearch.max),
     perks: (params.get('perks') ?? '').split(',').filter((id) => perks.some((p) => p.id === id)),
     period: periods.some((p) => p.id === period) ? (period as PeriodId) : defaultSearch.period,
   }
@@ -139,21 +126,16 @@ export function searchFromParams(params: URLSearchParams): JobSearch {
 
 /** Only what differs from the defaults, so the address stays short. */
 export function searchToParams(search: JobSearch): Record<string, string | undefined> {
-  const changed = <K extends 'min' | 'max' | 'period'>(key: K) =>
-    search[key] === defaultSearch[key] ? undefined : String(search[key])
   return {
     terms: search.terms || undefined,
     salary: search.salary ? undefined : 'off',
-    min: changed('min'),
-    max: changed('max'),
     perks: search.perks.join(',') || undefined,
-    period: changed('period'),
+    period: search.period === defaultSearch.period ? undefined : search.period,
   }
 }
 
 /** Version 1 saved whole Google queries. Turn the text back into a search. */
 export function searchFromV1Query(text: string): JobSearch {
-  const range = text.match(/(\d+)\.\.(\d*)/)
   const terms = text
     .replace(/\(\s*site:.*?\)/g, ' ')
     .replace(/\b(?:site|before|after):\S+/g, ' ')
@@ -163,7 +145,5 @@ export function searchFromV1Query(text: string): JobSearch {
     ...defaultSearch,
     terms: found.reduce((t, p) => t.replace(new RegExp(p.label, 'i'), ' '), terms).replace(/\s+/g, ' ').trim(),
     perks: found.map((p) => p.id),
-    min: range ? Number(range[1]) : defaultSearch.min,
-    max: range?.[2] ? Number(range[2]) : defaultSearch.max,
   }
 }

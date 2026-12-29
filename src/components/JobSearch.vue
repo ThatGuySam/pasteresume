@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, reactive, ref } from 'vue'
-import { buildQuery, defaultSearch, googleUrl, type JobSearch, type PeriodId, periods, perks, salaryLimit, searchFromParams, searchToParams, searchWindows } from '../lib/jobs'
+import { buildQuery, defaultSearch, googleUrl, hrSites, type JobSearch, type PeriodId, periods, perks, searchFromParams, searchToParams, searchWindows } from '../lib/jobs'
 import { loadSearch, saveSearch } from '../lib/store'
 import AnswerPanel from './AnswerPanel.vue'
 import { onBackOrForward, pushState, replaceState } from '../lib/url-state'
@@ -11,7 +11,7 @@ function enteredEarly(): JobSearch | undefined {
   if (!form) return undefined
   const fields = new FormData(form)
   const text = (name: string) => String(fields.get(name) ?? '')
-  const params = new URLSearchParams({ terms: text('terms'), salary: fields.has('salary') ? '' : 'off', min: text('min'), max: text('max'), period: text('period'), perks: fields.getAll('perks').join(',') })
+  const params = new URLSearchParams({ terms: text('terms'), salary: fields.has('salary') ? '' : 'off', period: text('period'), perks: fields.getAll('perks').join(',') })
   return searchFromParams(params)
 }
 
@@ -19,15 +19,14 @@ const early = enteredEarly()
 const search = reactive<JobSearch>(early ?? { ...defaultSearch, perks: [] })
 const loaded = ref(false)
 const showResults = ref(false)
-const problem = ref('')
 // Phones show one side at a time. Wide screens show both.
 const panel = ref<'searches' | 'answers'>('searches')
 
 const results = computed(() =>
-  searchWindows(search.period).map((window) => {
-    const query = buildQuery(search, window)
-    return { ...window, query, href: googleUrl(query) }
-  }),
+  searchWindows(search.period).map((window) => ({
+    ...window,
+    links: hrSites.map(({ name, host }) => ({ name, href: googleUrl(buildQuery(search, host, window)) })),
+  })),
 )
 const summary = computed(() => [search.terms, ...perks.filter((p) => search.perks.includes(p.id)).map((p) => p.label)].join(', '))
 
@@ -35,7 +34,6 @@ function readUrl(params: URLSearchParams) {
   Object.assign(search, searchFromParams(params))
   showResults.value = params.get('show') === '1' && !!search.terms.trim()
   panel.value = params.get('panel') === 'answers' ? 'answers' : 'searches'
-  problem.value = ''
 }
 
 function showPanel(next: 'searches' | 'answers') {
@@ -64,16 +62,7 @@ function setSalary(event: Event) {
   else replaceState(searchToParams(search))
 }
 
-const dollars = (n: number) => `$${Number(n || 0).toLocaleString('en-US')}`
-
 function submit() {
-  search.min = Number(search.min) || 0
-  search.max = Number(search.max) || defaultSearch.max
-  if (search.salary && search.min > search.max) {
-    problem.value = 'The lowest salary is more than the highest. Swap them to search.'
-    return
-  }
-  problem.value = ''
   changed()
   pushState({ show: '1' })
   showResults.value = true
@@ -88,7 +77,7 @@ function editSearch() {
 let stopListening = () => {}
 onMounted(() => {
   const params = new URLSearchParams(location.search)
-  const known = ['terms', 'salary', 'min', 'max', 'perks', 'period', 'show', 'panel']
+  const known = ['terms', 'salary', 'perks', 'period', 'show', 'panel']
   if (early && Object.values(searchToParams(early)).some(Boolean)) {
     changed()
   } else if (known.some((key) => params.has(key))) {
@@ -126,18 +115,7 @@ onBeforeUnmount(() => stopListening())
         <span class="label">Job</span>
         <input v-model="search.terms" name="terms" required placeholder="Marketing Director" @input="changed">
       </label>
-      <div class="row"><label class="chip"><input type="checkbox" name="salary" :checked="search.salary" @change="setSalary">Search by salary</label></div>
-      <div v-if="search.salary" class="pair">
-        <label class="field">
-          <span class="label">Lowest salary</span>
-          <input v-model.number="search.min" name="min" type="number" inputmode="numeric" min="0" :max="salaryLimit" step="any" @input="changed">
-        </label>
-        <label class="field">
-          <span class="label">Highest salary</span>
-          <input v-model.number="search.max" name="max" type="number" inputmode="numeric" min="0" :max="salaryLimit" step="any" @input="changed">
-        </label>
-      </div>
-      <p v-if="problem" class="problem" role="alert">{{ problem }}</p>
+      <div class="row"><label class="chip"><input type="checkbox" name="salary" :checked="search.salary" @change="setSalary">Only posts that mention pay</label></div>
       <fieldset>
         <legend class="label">Perks</legend>
         <div class="chips">
@@ -165,14 +143,14 @@ onBeforeUnmount(() => stopListening())
         <label v-for="p in periods" :key="p.id" class="chip"><input type="radio" name="period" :value="p.id" :checked="search.period === p.id" @change="setPeriod(p.id)">{{ p.label }}</label>
       </div>
     </fieldset>
-    <div class="row"><label class="chip"><input type="checkbox" :checked="search.salary" @change="setSalary">Salary {{ dollars(search.min) }} to {{ dollars(search.max) }}</label></div>
-    <p class="muted small">Each one opens a Google search of hiring sites for that stretch of time.</p>
+    <div class="row"><label class="chip"><input type="checkbox" :checked="search.salary" @change="setSalary">Only posts that mention pay</label></div>
+    <p class="muted small">Each link opens a Google search of one hiring site for that stretch of time.</p>
     <ul class="answers">
-      <li v-for="result in results" :key="result.after" class="answer">
-        <a class="copy" :href="result.href" target="_blank" rel="noopener">
-          <span class="value strong">{{ result.label }}</span>
-          <span class="state">Search Google</span>
-        </a>
+      <li v-for="result in results" :key="result.after" class="search-row">
+        <h2>{{ result.label }}</h2>
+        <div class="chips">
+          <a v-for="link in result.links" :key="link.name" class="site-link" :href="link.href" target="_blank" rel="noopener" :aria-label="`${link.name}, ${result.label}`">{{ link.name }}</a>
+        </div>
       </li>
     </ul>
   </section>

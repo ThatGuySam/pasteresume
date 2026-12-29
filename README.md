@@ -3,7 +3,7 @@
 Paste your resume once and copy the answers into any job form. [pasteresume.com](https://pasteresume.com)
 
 - **Answers** (`/`): paste text or choose a PDF or .docx. Each detail gets a copy button. Add your own answers to questions forms repeat.
-- **Find jobs** (`/jobs`): Google searches of company hiring sites, split into weeks, months or longer stretches. Your answers sit beside them with copy buttons, or behind a switch on phones.
+- **Find jobs** (`/jobs`): Google searches of one company hiring site at a time, split into weeks, months or longer stretches. Your answers sit beside them with copy buttons, or behind a switch on phones.
 
 Everything runs in the browser. The page's security policy only lets it talk to its own site, so a resume cannot be sent elsewhere.
 
@@ -18,7 +18,7 @@ Everything runs in the browser. The page's security policy only lets it talk to 
 | What is in the address | `src/lib/url-state.ts` |
 | What is saved in the browser | `src/lib/store.ts` |
 
-The address holds the view (`group`, `find`, `edit`, `add`, `resume`) and the job search (`terms`, `salary`, `min`, `max`, `perks`, `period`, `show`, `panel`). Resume text and answers never go there, because addresses are sent to the server and kept in history. A plain visit to `/jobs` fills the address from the last search in local storage.
+The address holds the view (`group`, `find`, `edit`, `add`, `resume`) and the job search (`terms`, `salary`, `perks`, `period`, `show`, `panel`). Resume text and answers never go there, because addresses are sent to the server and kept in history. A plain visit to `/jobs` fills the address from the last search in local storage.
 
 ## Work on it
 
