@@ -25,6 +25,12 @@ export default {
     const asset = await env.ASSETS.fetch(request)
     const response = new Response(asset.body, asset)
     for (const [name, value] of Object.entries(headers)) response.headers.set(name, value)
+    if (url.pathname.startsWith('/_astro/')) {
+      // These names change with their content, so a found file is good for a year.
+      // A missing one may only be mid-release, so nobody may remember that.
+      const found = asset.status === 200 || asset.status === 304
+      response.headers.set('Cache-Control', found ? 'public, max-age=31536000, immutable' : 'no-store')
+    }
     if (url.hostname !== 'pasteresume.com') response.headers.set('X-Robots-Tag', 'noindex')
     return response
   },

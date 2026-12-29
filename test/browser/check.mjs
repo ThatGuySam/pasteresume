@@ -136,6 +136,11 @@ await page.locator('a.copy').first().waitFor()
 await look()
 check('a plain visit restores the last search into the address', param('terms') === 'Marketing Director' && param('show') === '1', here)
 
+const script = await page.locator('astro-island').getAttribute('component-url')
+const cached = async (path) => (await context.request.get(base + path)).headers()['cache-control']
+check('page scripts are cached', (await cached(script)).includes('immutable'))
+check('a missing script is not remembered', (await cached('/_astro/gone.js')) === 'no-store')
+
 // Someone who last used version 1
 const old = await browser.newContext()
 const oldPage = await old.newPage()
