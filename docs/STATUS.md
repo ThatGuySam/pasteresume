@@ -13,7 +13,7 @@
 
 **Not checked:** a real iPhone, and accuracy on a public benchmark. ResumeBench needs a Hugging Face account that has accepted its terms.
 
-**Salary range in Google searches:** on by default, with a switch. It now uses `$70000..$250000`, the form Google's Advanced Search page shows. Whether Google returns results for it is not confirmed. Google does not allow automated checks, so it needs trying by hand. If it still finds nothing, the fallback is to look for postings that mention pay. See `research/google-number-range-2026-12-29.md`.
+**Google searches:** each link covers one hiring site and, by default, looks for posts that mention pay. The number range matched nothing in a signed-in browser on 2026-12-29, with or without dollar signs, so it and the salary boxes are gone. Searches that listed all six sites let others in. Single-site links still need trying by hand. See `research/google-operators-2026-12-29.md`.
 
 **Next**
 1. Try it on a real iPhone with a real resume.

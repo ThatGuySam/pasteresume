@@ -1,5 +1,7 @@
 # Does Google's number range still work for salaries?
 
+**Update, same day:** the range matched nothing with or without dollar signs, and results appeared without it. See [the follow-up](google-operators-2026-12-29.md), which replaces the recommendation below.
+
 Checked 2026-12-29. Light research. No Google results page was tested, because
 [Google's robots.txt](https://www.google.com/robots.txt) disallows automated use of `/search`.
 
