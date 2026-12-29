@@ -79,7 +79,7 @@ Reading log for [the memo](resume-parsing-in-browser-2026-12-29.md). Status word
 | 73 | link | read | [Workable form API, Hugging Face](https://apply.workable.com/api/v1/jobs/8BAF068A58/form) | Q4 | First and last name, repeated education and experience groups, salary, notice |
 | 74 | link | blocked | [Lever forms, Spotify and Plaid](https://api.lever.co/v0/postings/spotify) | Q4 | No posting came back |
 | 75 | link | snippet | [nresume, npm](https://cdn.jsdelivr.net/npm/nresume@1.1.2/README.md) | Q2 | Browser parser on pdf.js 4.7.76, seen only in search |
-| 76 | link | read | [AuraATS Resume Parser MiniLM V3 model card](https://huggingface.co/sanaullah7964/AuraATS-Resume-Parser-MiniLM-V3) | Q3 | 32 MB INT8; seven-field F1 falls from 97% on its own data to 50.4 lenient / 35.2 exact on 93 long outside resumes |
+| 76 | link | read | [AuraATS Resume Parser MiniLM V3 model card](https://huggingface.co/sanaullah7964/AuraATS-Resume-Parser-MiniLM-V3) | Q3 | 32 MB INT8; strict 13-field F1 is 97.08% on its own data and 18.8% on 93 long outside resumes; seven fields there score 50.4 lenient, 35.2 exact |
 | 77 | link | read | [oksomu/resume-ner model card](https://huggingface.co/oksomu/resume-ner) | Q3 | DistilBERT, 13 labels, 512 tokens, 62 MB quantised; self-reported 97.77% clean and 69.24% noisy F1 |
 | 78 | link | read | [yashpwr/resume-ner-bert-v2 model card](https://huggingface.co/yashpwr/resume-ner-bert-v2) | Q3 | 411 MB BERT claiming 90.87% F1; example cuts input at 128 tokens |
 | 79 | link | thin | [thrinath25 qwen2.5-0.5b resume parser model card](https://huggingface.co/thrinath25/qwen2.5-0.5b-resume-parser) | Q3 | Fine-tuned small LLM, 379 MB at Q4; no accuracy figure in the part I read |
@@ -193,4 +193,5 @@ Reading log for [the memo](resume-parsing-in-browser-2026-12-29.md). Status word
 | 187 | link | blocked | [Lever help, understanding resume parsing](https://help.lever.co/hc/en-us/articles/20087345054749) | Q2 | Page loaded without its text |
 | 188 | link | blocked | [Affinda accuracy page](https://www.affinda.com/blog/resume-parsing-accuracy) | Q2 | 404 |
 | 189 | link | read | [Cloudflare Workers limits](https://developers.cloudflare.com/workers/platform/limits/) | Q3, Q5 | One static file can be at most 25 MiB, so a 32 MB model file cannot sit in the site's assets |
-| 190 | link | read | [onnxruntime-web 1.31.1 file list](https://www.jsdelivr.com/package/npm/onnxruntime-web?version=1.31.1) | Q3 | Plain WASM is about 14.8 MB raw; the WebGPU builds are about twice that |
+| 190 | link | duplicate | [onnxruntime-web 1.31.1 file list](https://www.jsdelivr.com/package/npm/onnxruntime-web?version=1.31.1) | Q3 | Plain WASM is about 14.8 MB raw; the WebGPU builds are about twice that |
+| 191 | link | thin | [OpenResume licence file](https://github.com/xitanggg/open-resume/blob/4f8255a2c763479837f69f1dccf2a3338730cd79/LICENSE) | Q2 | AGPL version 3, heading checked |

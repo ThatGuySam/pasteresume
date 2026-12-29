@@ -14,7 +14,9 @@ const data = ref<AnswerData>(emptyAnswers())
 const view = reactive({ group: '' as GroupId | '', find: '', edit: '', adding: false, resume: false })
 let openedHere = false
 
-const draft = ref('')
+// On a slow connection someone can paste before this code arrives. Keep what they pasted.
+const typedEarly = import.meta.env.SSR ? '' : ((document.getElementById('resume-text') as HTMLTextAreaElement | null)?.value ?? '')
+const draft = ref(typedEarly)
 const problem = ref('')
 const reading = ref(false)
 const dragging = ref(false)
@@ -282,10 +284,10 @@ onBeforeUnmount(() => {
       <p v-if="problem" class="problem" role="alert">{{ problem }}</p>
       <p v-if="view.resume" class="muted small">A new resume replaces the answers read from the old one, with any changes you made to them. Your own answers stay.</p>
       <div class="row">
-        <button class="button primary" type="submit">Get my answers</button>
-        <button class="button" type="button" :disabled="reading" @click="picker?.click()">{{ reading ? 'Reading file' : 'Choose a file' }}</button>
+        <button class="button primary" type="submit" :disabled="!loaded">Get my answers</button>
+        <button class="button" type="button" :disabled="reading || !loaded" @click="picker?.click()">{{ reading ? 'Reading file' : 'Choose a file' }}</button>
         <button v-if="view.resume" class="button quiet" type="button" @click="close({ resume: undefined })">Cancel</button>
-        <button v-else class="button quiet" type="button" @click="useResume(sampleResume)">Try a sample</button>
+        <button v-else class="button quiet" type="button" :disabled="!loaded" @click="useResume(sampleResume)">Try a sample</button>
       </div>
     </form>
     <p v-if="!view.resume" class="muted small">Reads PDF, Word .docx and plain text. Have a backup? Choose it as the file.</p>

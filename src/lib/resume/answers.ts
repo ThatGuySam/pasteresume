@@ -13,10 +13,11 @@ export interface Answer {
 
 export const groups: { id: GroupId; label: string }[] = [
   { id: 'contact', label: 'Contact' },
+  // Most forms ask questions like these and never ask for work history, so they come early.
+  { id: 'saved', label: 'My answers' },
   { id: 'work', label: 'Work' },
   { id: 'education', label: 'Education' },
   { id: 'skills', label: 'Skills and more' },
-  { id: 'saved', label: 'My answers' },
 ]
 
 /** Questions application forms repeat that a resume cannot answer. */
@@ -27,6 +28,7 @@ export const commonQuestions = [
   'Why do you want to work here?',
   'What are your salary expectations?',
   'When can you start?',
+  'Have you worked here before?',
   'Are you willing to relocate?',
   'Cover letter',
   'Preferred name',
@@ -63,6 +65,13 @@ export function toAnswers(resume: Resume): Answer[] {
   add('email', 'contact', 'Email', resume.email)
   add('phone', 'contact', 'Phone', resume.phone)
   add('location', 'contact', 'Location', resume.location)
+  // Forms often split the address. "Tulsa, OK 74103" is city, state and postal code.
+  const place = resume.location.match(/^([^,]+),\s*([^,\d]+?)(?:\s+(\d{5}(?:-\d{4})?))?(?:,.*)?$/)
+  if (place) {
+    add('city', 'contact', 'City', place[1])
+    add('state', 'contact', 'State or country', place[2])
+    add('postal-code', 'contact', 'Postal code', place[3] ?? '')
+  }
   resume.links.forEach((link, i) => add(`link-${i + 1}`, 'contact', linkLabel(link), link))
   add('current-title', 'contact', 'Current or latest title', resume.jobs[0]?.title || resume.headline)
   add('current-company', 'contact', 'Current or latest company', resume.jobs[0]?.company ?? '')

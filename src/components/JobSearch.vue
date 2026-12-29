@@ -4,7 +4,19 @@ import { buildQuery, defaultSearch, googleUrl, type JobSearch, type PeriodId, pe
 import { loadSearch, saveSearch } from '../lib/store'
 import { onBackOrForward, pushState, replaceState } from '../lib/url-state'
 
-const search = reactive<JobSearch>({ ...defaultSearch, perks: [] })
+// On a slow connection someone can fill the form before this code arrives. Keep what they entered.
+function enteredEarly(): JobSearch | undefined {
+  const form = import.meta.env.SSR ? null : document.querySelector<HTMLFormElement>('#job-form')
+  if (!form) return undefined
+  const fields = new FormData(form)
+  const text = (name: string) => String(fields.get(name) ?? '')
+  const params = new URLSearchParams({ terms: text('terms'), min: text('min'), max: text('max'), period: text('period'), perks: fields.getAll('perks').join(',') })
+  return searchFromParams(params)
+}
+
+const early = enteredEarly()
+const search = reactive<JobSearch>(early ?? { ...defaultSearch, perks: [] })
+const loaded = ref(false)
 const showResults = ref(false)
 const problem = ref('')
 
@@ -59,7 +71,9 @@ let stopListening = () => {}
 onMounted(() => {
   const params = new URLSearchParams(location.search)
   const known = ['terms', 'min', 'max', 'perks', 'period', 'show']
-  if (known.some((key) => params.has(key))) {
+  if (early && Object.values(searchToParams(early)).some(Boolean)) {
+    changed()
+  } else if (known.some((key) => params.has(key))) {
     readUrl(params)
   } else {
     // A plain visit picks up the last search from this browser and puts it in the address.
@@ -70,6 +84,7 @@ onMounted(() => {
       readUrl(new URLSearchParams(location.search))
     }
   }
+  loaded.value = true
   document.documentElement.removeAttribute('data-returning')
   stopListening = onBackOrForward(readUrl)
 })
@@ -82,7 +97,7 @@ onBeforeUnmount(() => stopListening())
       <h1>Find jobs on company hiring sites</h1>
       <p class="muted">Searches Google for openings posted straight to Greenhouse, Lever, Ashby and other sites companies hire with.</p>
     </div>
-    <form class="card stack" @submit.prevent="submit">
+    <form id="job-form" class="card stack" @submit.prevent="submit">
       <label class="field">
         <span class="label">Job</span>
         <input v-model="search.terms" name="terms" required placeholder="Marketing Director" @input="changed">
@@ -101,7 +116,7 @@ onBeforeUnmount(() => stopListening())
       <fieldset>
         <legend class="label">Perks</legend>
         <div class="chips">
-          <label v-for="perk in perks" :key="perk.id" class="chip"><input v-model="search.perks" type="checkbox" :value="perk.id" @change="changed">{{ perk.label }}</label>
+          <label v-for="perk in perks" :key="perk.id" class="chip"><input v-model="search.perks" name="perks" type="checkbox" :value="perk.id" @change="changed">{{ perk.label }}</label>
         </div>
       </fieldset>
       <fieldset>
@@ -110,7 +125,7 @@ onBeforeUnmount(() => stopListening())
           <label v-for="p in periods" :key="p.id" class="chip"><input type="radio" name="period" :value="p.id" :checked="search.period === p.id" @change="setPeriod(p.id)">{{ p.label }}</label>
         </div>
       </fieldset>
-      <div class="row"><button class="button primary" type="submit">Show searches</button></div>
+      <div class="row"><button class="button primary" type="submit" :disabled="!loaded">Show searches</button></div>
     </form>
   </section>
 

@@ -124,6 +124,7 @@ test('turns a resume into labelled answers with steady ids', () => {
   const answers = toAnswers(parseResume(classic))
   const value = (id: string) => answers.find((a) => a.id === id)?.value
   expect([value('first-name'), value('last-name')]).toEqual(['Jordan', 'Rivera'])
+  expect([value('city'), value('state'), value('postal-code')]).toEqual(['Tulsa', 'OK', '74103'])
   expect(value('current-company')).toBe('Acme Software Inc.')
   expect(value('work-2-title')).toBe('Product Manager')
   expect(new Set(answers.map((a) => a.id)).size).toBe(answers.length)
