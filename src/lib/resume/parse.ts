@@ -57,7 +57,7 @@ const emailPattern = /[\p{L}\d._%+-]+@[\p{L}\d-]+(?:\.[\p{L}\d-]+)*\.\p{L}{2,}/i
 const phonePattern = /(?<![\w/.-])(?:\+\d{1,3}[\s.-]?)?(?:\(\d{2,4}\)|\d{2,4})[\s./-]?\d{3,4}[\s.-]?\d{3,4}(?:\s*(?:x|ext\.?)\s*\d{1,5})?(?![\w-])/i
 const linkPattern = /(?<![@\p{L}\d._-])(?:https?:\/\/[^\s|•,;<>()]+|(?:www\.)?(?:[a-z\d-]+\.)+(?:com|org|net|io|dev|me|co|us|app|ai|design|tech|info|edu|gov|xyz|site|page|uk|ca|blog|studio|works)(?![\p{L}\d])(?:\/[^\s|•,;<>()]*)?)/giu
 
-const titleWords = /\b(?:engineer|developer|manager|director|designer|analyst|specialist|coordinator|assistant|associate|consultant|administrator|architect|lead|leader|head|officer|president|vp|founder|owner|partner|intern|supervisor|technician|representative|rep|nurse|rn|lpn|cna|teacher|instructor|professor|tutor|lecturer|writer|editor|producer|clerk|cashier|server|bartender|barista|cook|chef|driver|operator|mechanic|electrician|plumber|welder|carpenter|accountant|bookkeeper|auditor|recruiter|planner|strategist|scientist|researcher|programmer|advisor|adviser|agent|buyer|attorney|lawyer|paralegal|secretary|receptionist|therapist|counselor|physician|pharmacist|dentist|host|hostess|crew|member|foreman|superintendent|inspector|trainer|coach|captain|sergeant|marketer|copywriter|photographer|videographer|artist|ceo|cto|cfo|coo|cmo|executive|principal|staff|apprentice|volunteer|caregiver|aide|worker|laborer|janitor|custodian|dispatcher|estimator|controller|treasurer|evangelist|advocate|fellow|resident|sales|webmaster|tester|librarian|ambassador)s?\b/i
+const titleWords = /\b(?:engineer|developer|manager|director|designer|analyst|specialist|coordinator|assistant|associate|consultant|administrator|architect|lead|leader|head|officer|president|vp|founder|owner|partner|intern|supervisor|technician|representative|rep|nurse|rn|lpn|cna|teacher|instructor|professor|tutor|lecturer|writer|editor|producer|clerk|cashier|server|bartender|barista|cook|chef|driver|operator|mechanic|electrician|plumber|welder|carpenter|accountant|bookkeeper|auditor|recruiter|planner|strategist|scientist|researcher|programmer|advisor|adviser|agent|buyer|attorney|lawyer|paralegal|secretary|receptionist|therapist|counselor|physician|pharmacist|dentist|host|hostess|crew|member|foreman|superintendent|inspector|trainer|coach|captain|sergeant|marketer|copywriter|photographer|videographer|artist|ceo|cto|cfo|coo|cmo|executive|principal|staff|apprentice|volunteer|caregiver|aide|worker|laborer|janitor|custodian|dispatcher|estimator|controller|treasurer|evangelist|advocate|fellow|resident|sales|webmaster|tester|librarian|ambassador|stocker|picker|packer|loader|greeter|handler|baker|landscaper|cleaner|housekeeper|nanny|guard|deputy|firefighter|paramedic|medic|hygienist|stylist|barber|machinist|painter|installer|roofer|assembler|merchandiser|organizer|facilitator|interpreter|translator|pilot|attendant|waiter|waitress|busser|dishwasher|shopper|tech|phlebotomist)s?\b/i
 const companyWords = /\b(?:inc|llc|l\.l\.c|ltd|corp|corporation|company|co|group|holdings|gmbh|plc|bank|hospital|clinic|university|college|school|schools|institute|foundation|agency|studios?|labs?|technologies|solutions|systems|services|partners|associates|restaurant|cafe|store|district|department|church|center|centre|airlines|energy|health|healthcare|media|software|consulting|industries)\b\.?/i
 const schoolWords = /\b(?:university|college|institute|school|academy|polytechnic|universit[àéäy]\w*|universidad|bootcamp|seminary|conservatory)\b/i
 const degreeWords = /\b(?:associate(?:['’]?s)?(?:\s+(?:of|in|degree)\b)|bachelor(?:['’]?s)?|master(?:['’]?s)?|doctor(?:ate)?|ph\.?\s?d|m\.?b\.?a|b\.?\s?sc?|b\.?\s?a|b\.?f\.?a|b\.?b\.?a|b\.?eng|b\.?s\.?n|b\.?tech|m\.?\s?sc?|m\.?\s?a|m\.?f\.?a|m\.?ed|m\.?eng|m\.?p\.?h|m\.?s\.?w|a\.?a\.?s?|a\.?s|j\.?d|m\.?d|g\.?e\.?d|(?:high\s+school\s+)?diploma|certificate|minor)(?![\w])\.?/i
@@ -65,7 +65,7 @@ const states = 'AL|AK|AZ|AR|CA|CO|CT|DE|DC|FL|GA|HI|ID|IL|IN|IA|KS|KY|LA|ME|MD|M
 const stateNames = 'Alabama|Alaska|Arizona|Arkansas|California|Colorado|Connecticut|Delaware|Florida|Georgia|Hawaii|Idaho|Illinois|Indiana|Iowa|Kansas|Kentucky|Louisiana|Maine|Maryland|Massachusetts|Michigan|Minnesota|Mississippi|Missouri|Montana|Nebraska|Nevada|New Hampshire|New Jersey|New Mexico|New York|North Carolina|North Dakota|Ohio|Oklahoma|Oregon|Pennsylvania|Rhode Island|South Carolina|South Dakota|Tennessee|Texas|Utah|Vermont|Virginia|Washington|West Virginia|Wisconsin|Wyoming'
 const countries = 'USA|U\\.S\\.A?\\.?|United States|Canada|UK|United Kingdom|England|Scotland|Wales|Ireland|India|Germany|France|Spain|Portugal|Italy|Netherlands|Belgium|Switzerland|Austria|Sweden|Norway|Denmark|Finland|Poland|Mexico|Brazil|Argentina|Colombia|Chile|Australia|New Zealand|Singapore|Japan|China|Philippines|Nigeria|Kenya|South Africa|Israel|Turkey|Ukraine|Pakistan|Bangladesh|UAE'
 const cityWord = `\\p{Lu}[\\p{L}.'’-]*`
-const locationPattern = new RegExp(`(${cityWord}(?:\\s${cityWord}){0,3}),\\s*((?:${states})\\b(?:\\s+\\d{5}(?:-\\d{4})?)?|${stateNames}|${countries})(?:,\\s*(?:${countries}))?(?![\\p{L}])`, 'u')
+const locationPattern = new RegExp(`(${cityWord}(?:\\s${cityWord}){0,3}),\\s*((?:${states})\\b(?:\\s+\\d{5}(?:-\\d{4})?)?|(?:${stateNames}|${countries})(?!\\s+\\p{Lu}))(?:,\\s*(?:${countries}))?(?![\\p{L}])`, 'u')
 const workMode = /^(?:fully\s+)?(?:remote|hybrid|on-?site)(?:\s*[-,(].*)?$/i
 
 const bulletPattern = /^\s*(?:[•●▪■◦‣⁃∙·○◆◇►▸➢➤✓✔*]|[-–—](?=\s)|o(?=\s{1,}\p{Lu})|\d{1,2}[.)](?=\s))\s*/u
@@ -178,7 +178,9 @@ function readHeader(lines: string[]): Header {
       if (!rest) continue
       // "Marketing Manager, Acme Inc" holds both. "Director, Sales" is one title.
       const comma = rest.match(/^(.+?),\s+(.+)$/)
-      if (comma && !header.title && !header.company && titleWords.test(comma[1]) !== titleWords.test(comma[2]) && !/^(?:inc|llc|ltd|corp|co)\b/i.test(comma[2])) {
+      // "Charge Nurse, ICU" under a hospital's name is a title and its unit, not a second employer.
+      const named = unknown.some((p) => companyWords.test(p)) && !companyWords.test(rest)
+      if (comma && !named && !header.title && !header.company && titleWords.test(comma[1]) !== titleWords.test(comma[2]) && !/^(?:inc|llc|ltd|corp|co)\b/i.test(comma[2])) {
         const [title, company] = titleWords.test(comma[1]) ? [comma[1], comma[2]] : [comma[2], comma[1]]
         if (companyWords.test(company) || titleWords.test(comma[2]) || !departments.test(company)) {
           header.title = title
@@ -258,7 +260,10 @@ function readJobs(lines: string[]): Job[] {
     const full = parts.length >= 2 || (own.title && own.company)
     const spacedAbove = at === used || !lines[at - 1]?.trim()
 
-    if (!full) {
+    const above = lines[at - 1]?.trim() ?? ''
+    if (full && parts.length < 2 && !companyWords.test(own.company) && isHeaderLine(at - 1) && companyWords.test(takeLocation(above).rest)) {
+      from = at - 1
+    } else if (!full) {
       const below = isHeaderLine(at + 1)
       // A line above that runs on from a bullet is the end of that bullet, unless a gap separates them.
       let run = at - 1
@@ -354,10 +359,18 @@ function readSchools(lines: string[]): School[] {
     } else if (single && !current.end && (matched || pieces.every((p) => !p.text))) current.end = single[1]
   }
   for (const school of schools) {
-    school.field = school.degree.match(/\s(?:in|of(?=\s+(?!science|arts|fine arts|business admin|engineering\b|education\b|laws\b|philosophy\b|applied)))\s+(.+)$/i)?.[1] ?? school.degree.match(/,\s*([^,]+)$/)?.[1] ?? ''
+    school.field = school.degree.match(/\s(?:in|of(?=\s+(?!science|arts|fine arts|business admin|engineering\b|education\b|laws\b|philosophy\b|applied)))\s+(.+)$/i)?.[1] ?? school.degree.match(/,\s*([^,]+)$/)?.[1]
+      ?? school.degree.match(/^(?:b\.?sc?|b\.?a|m\.?sc?|m\.?a|b\.?eng|m\.?eng|ph\.?d)\.?\s+(?!in\b|of\b|\()(.+)$/i)?.[1] ?? ''
   }
   return schools.filter((s) => s.school || s.degree)
 }
+
+/** Lines under "Education & Certifications" that name no school or degree. */
+const readCertificates = (lines: string[]) =>
+  joinBody(lines.filter((line) => {
+    const text = stripBullet(line)
+    return !text || (!schoolWords.test(text) && !degreeWords.test(text) && !readRange(text) && !/^\(?\s*(?:[a-z]+\s+)?\d{4}\)?$|\bGPA\b/i.test(text))
+  }))
 
 function readSkills(lines: string[]): string[] {
   const seen = new Set<string>()
@@ -409,7 +422,7 @@ function readTop(lines: string[], email: string) {
       const plain = part.replace(/,?\s+(?:ph\.?d|mba|pmp|cpa|rn|bsn|msn|md|esq|jr|sr|i{2,3}|cissp|shrm-cp|pe)\.?(?=,|\s|$)/gi, '').trim()
       if (!name && /^[\p{L}.'’" ()-]+$/u.test(plain) && words(plain).length >= 2 && words(plain).length <= 5 && !/^(?:resume|curriculum vitae|cv)$/i.test(plain) && (!titleWords.test(plain) || inEmail(plain)) && !/^\p{Ll}/u.test(plain)) {
         name = plain === plain.toUpperCase() ? titleCaseName(plain) : plain
-      } else if (name && !headline && words(part).length <= 12 && !looksLikeProse(part) && !/\d{3}/.test(part)) headline = part
+      } else if (name && !headline && words(part).length <= 12 && !looksLikeProse(part) && !/^\d|\d{3}/.test(part)) headline = part
       else if (words(part).length > 8) prose.push(part)
     }
   }
@@ -450,8 +463,8 @@ export function parseResume(input: string): Resume {
     schools: readSchools(linesOf('education')),
     skills: readSkills(linesOf('skills')),
     other: sections
-      .filter((s) => s.id === 'other' && !isContact(s))
-      .map((s) => ({ heading: s.heading, text: joinBody(s.lines) }))
+      .filter((s) => (s.id === 'other' && !isContact(s)) || (s.id === 'education' && /certif|licen|credential/i.test(s.heading)))
+      .map((s) => (s.id === 'education' ? { heading: 'Certifications', text: readCertificates(s.lines) } : { heading: s.heading, text: joinBody(s.lines) }))
       .filter((s) => s.text),
   }
 }

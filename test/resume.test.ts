@@ -188,3 +188,112 @@ test('tells a surname from a job title', () => {
   expect(parseResume('Marketing Manager\nRobin Diaz\nrdiaz@example.com').name).toBe('Robin Diaz')
   expect(parseResume('Line Cook\nsam@example.com').name).toBe('')
 })
+
+const jobsOf = (text: string) => parseResume(text).jobs.map((j) => [j.title, j.company, j.start, j.end])
+
+test('reads a nurse with several units at one hospital', () => {
+  const text = `ANA MARÍA LÓPEZ
+Dallas, TX 75201 · 214.555.0188 · ana.lopez@example.com · www.linkedin.com/in/example-ana
+
+Results-driven registered nurse with 10+ years in acute care and a record of improving patient flow across busy hospital units.
+
+Professional Experience
+
+BAYLOR GENERAL HOSPITAL — Dallas, TX
+Charge Nurse, ICU (08/2019 – Present)
+- Supervise 14 nurses per shift
+- Reduced falls 22% by changing the
+  handoff checklist
+Staff Nurse (06/2014 – 08/2019)
+- Provided care for 6 patients per shift
+
+Education & Certifications
+BSN, Texas Woman's University, 2014
+RN License, State of Texas
+BLS, ACLS
+
+Languages: English, Spanish`
+  const r = parseResume(text)
+  expect(jobsOf(text)).toEqual([
+    ['Charge Nurse, ICU', 'BAYLOR GENERAL HOSPITAL', '08/2019', 'Present'],
+    ['Staff Nurse', 'BAYLOR GENERAL HOSPITAL', '06/2014', '08/2019'],
+  ])
+  expect(r.schools).toMatchObject([{ school: "Texas Woman's University", degree: 'BSN', end: '2014' }])
+  expect(r.other).toContainEqual({ heading: 'Certifications', text: 'RN License, State of Texas\nBLS, ACLS' })
+})
+
+test('reads a UK engineer with one-line job headers', () => {
+  const text = `Tom Baker
+Software Engineer
+London, UK
++44 20 7946 0958
+tom@example.co.uk
+github.com/example-tom
+
+Technical Skills
+Languages: TypeScript, Go, Python
+Databases: PostgreSQL, Redis
+
+Employment History
+
+Globex | Senior Software Engineer | London, UK | Apr 2021 - Now
+Built the payments API, which now handles two million requests a day.
+Tech: Go, Kafka
+
+Initech | Software Engineer | Jan 2018 - Mar 2021
+Moved the monolith to services.
+
+Projects
+Tidy (tidy.example.dev) - a CLI for cleaning logs
+
+Education
+2014 - 2017  BSc Computer Science, University of Leeds
+First Class Honours`
+  const r = parseResume(text)
+  expect(r).toMatchObject({ name: 'Tom Baker', headline: 'Software Engineer', phone: '+44 20 7946 0958', location: 'London, UK' })
+  expect(jobsOf(text)).toEqual([
+    ['Senior Software Engineer', 'Globex', 'Apr 2021', 'Present'],
+    ['Software Engineer', 'Initech', 'Jan 2018', 'Mar 2021'],
+  ])
+  expect(r.schools).toMatchObject([{ school: 'University of Leeds', field: 'Computer Science', start: '2014', end: '2017' }])
+})
+
+test('reads a first resume with company names first', () => {
+  const text = `Resume
+Kim Lee
+Phone: (539) 555-0123
+Email: kimlee@example.com
+Address: 12 Main St, Broken Arrow, OK 74012
+
+OBJECTIVE
+To get a job as a cashier.
+
+WORK HISTORY
+QuikTrip
+Cashier
+2021 to present
+Handled cash and stocked shelves
+
+Walmart
+Stocker
+2019 to 2021
+Unloaded trucks
+
+EDUCATION
+Broken Arrow High School
+Diploma, 2019
+
+SKILLS
+Cash handling
+Customer service
+Forklift
+
+REFERENCES
+Available on request`
+  const r = parseResume(text)
+  expect(r).toMatchObject({ name: 'Kim Lee', headline: '', phone: '(539) 555-0123', location: 'Broken Arrow, OK 74012' })
+  expect(jobsOf(text)).toEqual([
+    ['Cashier', 'QuikTrip', '2021', 'Present'],
+    ['Stocker', 'Walmart', '2019', '2021'],
+  ])
+})
