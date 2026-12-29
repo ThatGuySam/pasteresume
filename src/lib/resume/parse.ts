@@ -387,7 +387,10 @@ function readLinks(text: string): string[] {
     })
 }
 
-function readTop(lines: string[]) {
+function readTop(lines: string[], email: string) {
+  const mailbox = email.split('@')[0].toLowerCase()
+  // Cook, Baker and Chef are surnames too. The email address settles it.
+  const inEmail = (name: string) => words(name).some((w) => w.length > 2 && mailbox.includes(w.toLowerCase()))
   let name = ''
   let headline = ''
   const prose: string[] = []
@@ -404,7 +407,7 @@ function readTop(lines: string[]) {
       .filter(Boolean)
     for (const part of parts) {
       const plain = part.replace(/,?\s+(?:ph\.?d|mba|pmp|cpa|rn|bsn|msn|md|esq|jr|sr|i{2,3}|cissp|shrm-cp|pe)\.?(?=,|\s|$)/gi, '').trim()
-      if (!name && /^[\p{L}.'’" ()-]+$/u.test(plain) && words(plain).length >= 2 && words(plain).length <= 5 && !/^(?:resume|curriculum vitae|cv)$/i.test(plain) && !titleWords.test(plain) && !/^\p{Ll}/u.test(plain)) {
+      if (!name && /^[\p{L}.'’" ()-]+$/u.test(plain) && words(plain).length >= 2 && words(plain).length <= 5 && !/^(?:resume|curriculum vitae|cv)$/i.test(plain) && (!titleWords.test(plain) || inEmail(plain)) && !/^\p{Ll}/u.test(plain)) {
         name = plain === plain.toUpperCase() ? titleCaseName(plain) : plain
       } else if (name && !headline && words(part).length <= 12 && !looksLikeProse(part) && !/\d{3}/.test(part)) headline = part
       else if (words(part).length > 8) prose.push(part)
@@ -424,8 +427,8 @@ export function parseResume(input: string): Resume {
   const topLines = linesOf('top')
   const contactText = [...topLines, ...contactLines].join('\n')
 
-  const top = readTop(topLines)
   const email = contactText.match(emailPattern)?.[0] ?? text.match(emailPattern)?.[0] ?? ''
+  const top = readTop(topLines, email)
   const withoutLinks = contactText.replace(linkPattern, ' ')
   const phone = [...withoutLinks.matchAll(new RegExp(phonePattern.source, 'gi'))].map((m) => m[0].trim()).find(isPhone) ?? ''
   const location = splitContact(withoutLinks).map((p) => p.match(locationPattern)?.[0]).find(Boolean) ?? ''

@@ -181,3 +181,9 @@ Associate's degree, Business · (2014 - 2016)`)
   ])
   expect(r.schools[0]).toMatchObject({ school: 'Tulsa Community College', degree: "Associate's degree, Business", field: 'Business', end: '2016' })
 })
+
+test('tells a surname from a job title', () => {
+  expect(parseResume('Casey Cook\ncasey@example.com').name).toBe('Casey Cook')
+  expect(parseResume('Marketing Manager\nRobin Diaz\nrdiaz@example.com').name).toBe('Robin Diaz')
+  expect(parseResume('Line Cook\nsam@example.com').name).toBe('')
+})

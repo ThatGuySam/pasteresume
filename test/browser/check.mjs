@@ -1,8 +1,7 @@
 // Drives the built site in a real browser. Usage: node test/browser/check.mjs URL [screenshot folder]
-import { createRequire } from 'node:module'
-import { zipSync, strToU8 } from 'fflate'
-const require = createRequire(import.meta.url)
-const { chromium } = require('playwright')
+import { strToU8, zipSync } from 'fflate'
+import { chromium } from 'playwright-core'
+
 const [base, shots] = process.argv.slice(2)
 let failed = 0
 const check = (name, ok, detail = '') => {
@@ -10,7 +9,7 @@ const check = (name, ok, detail = '') => {
   console.log(`${ok ? 'ok  ' : 'FAIL'} ${name}${ok ? '' : ` ${JSON.stringify(detail)}`}`)
 }
 
-const browser = await chromium.launch({ args: ['--no-sandbox'] })
+const browser = await chromium.launch({ executablePath: process.env.CHROMIUM ?? '/usr/bin/chromium', args: ['--no-sandbox'] })
 const context = await browser.newContext({ viewport: { width: 390, height: 844 }, permissions: ['clipboard-read', 'clipboard-write'] })
 const page = await context.newPage()
 page.setDefaultTimeout(8000)
@@ -22,7 +21,10 @@ page.on('request', (r) => { if (!r.url().startsWith(base) && !/^(data|blob):/.te
 const shot = (name) => shots && page.screenshot({ path: `${shots}/${name}.png`, fullPage: true })
 const row = (label) => page.locator('.copy', { has: page.locator('.label', { hasText: new RegExp(`^${label}$`) }) }).first()
 const clip = () => page.evaluate(() => navigator.clipboard.readText())
-const param = (key) => new URL(page.url()).searchParams.get(key)
+// Ask the page itself: page.url() can lag behind history changes.
+let here = ''
+const look = async () => (here = await page.evaluate(() => location.href))
+const param = (key) => new URL(here).searchParams.get(key)
 
 await page.goto(base)
 await shot('1-first-visit')
@@ -32,16 +34,19 @@ await page.getByRole('button', { name: 'Try a sample' }).click()
 await row('Email').click()
 check('copies an answer', (await clip()) === 'jordan.rivera@example.com', await clip())
 await shot('2-answers')
-check('resume is not in the address', !/jordan/i.test(page.url()), page.url())
+check('resume is not in the address', !/jordan/i.test(here), here)
 
 // Back and Forward
 await page.getByRole('button', { name: 'Work', exact: true }).click()
-check('group is in the address', param('group') === 'work', page.url())
+await look()
+check('group is in the address', param('group') === 'work', here)
 await page.getByRole('button', { name: 'Education', exact: true }).click()
 await page.goBack()
-check('Back returns to Work', param('group') === 'work' && (await page.locator('h2', { hasText: /^Work$/ }).count()) === 1, page.url())
+await look()
+check('Back returns to Work', param('group') === 'work' && (await page.locator('h2', { hasText: /^Work$/ }).count()) === 1, here)
 await page.goBack()
-check('Back again shows all', !param('group') && (await row('Email').isVisible()), page.url())
+await look()
+check('Back again shows all', !param('group') && (await row('Email').isVisible()), here)
 
 // Custom answers
 await page.getByRole('button', { name: 'Will you need visa sponsorship?' }).click()
@@ -71,7 +76,8 @@ await page.goto(base)
 await row('Phone').click()
 check('edits survive a reload', (await clip()) === '918-555-9999', await clip())
 await page.getByRole('searchbox').fill('tulsa')
-check('find is in the address without a Back step', param('find') === 'tulsa', page.url())
+await look()
+check('find is in the address without a Back step', param('find') === 'tulsa', here)
 await page.getByRole('searchbox').fill('')
 
 // Real files
@@ -86,6 +92,8 @@ const upload = async (name, mimeType, buffer) => {
   await page.locator('input[type=file]').setInputFiles({ name, mimeType, buffer: Buffer.from(buffer) })
 }
 await upload('robin.pdf', 'application/pdf', pdf)
+await Promise.race([row('Full name').waitFor(), page.getByRole('alert').waitFor()]).catch(() => {})
+if (await page.getByRole('alert').count()) console.log('alert:', await page.getByRole('alert').textContent(), errors)
 await row('Full name').click()
 check('reads a PDF', (await clip()) === 'Robin Welder', await clip())
 const facts = async () => page.locator('.answer').evaluateAll((els) => els.map((e) => `${e.querySelector('.label').textContent}=${e.querySelector('.value').textContent}`))
@@ -113,17 +121,20 @@ await shot('4-jobs-form')
 await page.getByRole('button', { name: 'Show searches' }).click()
 check('lists a year of months', (await page.locator('a.copy').count()) === 12)
 await page.getByLabel('3 months').check()
-check('a 3 month search covers a year in 4', (await page.locator('a.copy').count()) === 4 && param('period') === '3m', page.url())
+await look()
+check('a 3 month search covers a year in 4', (await page.locator('a.copy').count()) === 4 && param('period') === '3m', here)
 await shot('5-jobs-results')
 const href = await page.locator('a.copy').nth(1).getAttribute('href')
 check('links to Google with both dates', /^https:\/\/www\.google\.com\/search\?q=Marketing\+Director\+Remote.*before.*after/.test(href), href)
 await page.goBack()
-check('Back returns to months', (await page.locator('a.copy').count()) === 12 && !param('period'), page.url())
+await look()
+check('Back returns to months', (await page.locator('a.copy').count()) === 12 && !param('period'), here)
 await page.goBack()
 check('Back returns to the filled form', (await page.getByRole('textbox', { name: 'Job' }).inputValue()) === 'Marketing Director')
 await page.goto(`${base}/jobs`)
 await page.locator('a.copy').first().waitFor()
-check('a plain visit restores the last search into the address', param('terms') === 'Marketing Director' && param('show') === '1', page.url())
+await look()
+check('a plain visit restores the last search into the address', param('terms') === 'Marketing Director' && param('show') === '1', here)
 
 // Someone who last used version 1
 const old = await browser.newContext()

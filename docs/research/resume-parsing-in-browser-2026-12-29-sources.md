@@ -79,3 +79,46 @@ Reading log for [the memo](resume-parsing-in-browser-2026-12-29.md). Status word
 | 73 | link | read | [Workable form API, Hugging Face](https://apply.workable.com/api/v1/jobs/8BAF068A58/form) | Q4 | First and last name, repeated education and experience groups, salary, notice |
 | 74 | link | blocked | [Lever forms, Spotify and Plaid](https://api.lever.co/v0/postings/spotify) | Q4 | No posting came back |
 | 75 | link | snippet | [nresume, npm](https://cdn.jsdelivr.net/npm/nresume@1.1.2/README.md) | Q2 | Browser parser on pdf.js 4.7.76, seen only in search |
+| 76 | link | read | [AuraATS Resume Parser MiniLM V3 model card](https://huggingface.co/sanaullah7964/AuraATS-Resume-Parser-MiniLM-V3) | Q3 | 32 MB INT8; seven-field F1 falls from 97% on its own data to 50.4 lenient / 35.2 exact on 93 long outside resumes |
+| 77 | link | read | [oksomu/resume-ner model card](https://huggingface.co/oksomu/resume-ner) | Q3 | DistilBERT, 13 labels, 512 tokens, 62 MB quantised; self-reported 97.77% clean and 69.24% noisy F1 |
+| 78 | link | read | [yashpwr/resume-ner-bert-v2 model card](https://huggingface.co/yashpwr/resume-ner-bert-v2) | Q3 | 411 MB BERT claiming 90.87% F1; example cuts input at 128 tokens |
+| 79 | link | thin | [thrinath25 qwen2.5-0.5b resume parser model card](https://huggingface.co/thrinath25/qwen2.5-0.5b-resume-parser) | Q3 | Fine-tuned small LLM, 379 MB at Q4; no accuracy figure in the part I read |
+| 80 | link | thin | [onnx-community/gliner_small-v2.1 file list](https://huggingface.co/onnx-community/gliner_small-v2.1) | Q3 | int8 ONNX is 174 MB |
+| 81 | link | read | [fastino/gliner2.5-small-v1 model card](https://huggingface.co/fastino/gliner2.5-small-v1) | Q3 | 74M parameters, Apache-2.0, 281 MB weights; host must build prompts and decode spans for ONNX |
+| 82 | link | read | [umstek zero-shot-ie-bench readme](https://github.com/umstek/zero-shot-ie-bench) | Q3 | Tiny 18-question NER test: exact match 33% for GLiNER2.5 small, 61% base |
+| 83 | link | read | [resume-extract readme](https://github.com/somus/resume-extract) | Q3 | Node-only package around resume-ner; model labels still pass through rules for sections and grouping |
+| 84 | link | read | [Chrome Prompt API docs, updated 2026-10-21](https://developer.chrome.com/docs/ai/prompt-api) | Q3 | Built-in Gemini Nano on capable desktops only; 22 GB free disk; no Android or iOS |
+| 85 | link | read | [Chrome structured output for the Prompt API](https://developer.chrome.com/docs/ai/structured-output-for-prompt-api) | Q3 | responseConstraint takes a JSON Schema |
+| 86 | link | read | [MDN browser data for LanguageModel](https://github.com/mdn/browser-compat-data/blob/main/api/LanguageModel.json) | Q3 | Chrome 148 desktop; not Chrome Android, Safari or Firefox |
+| 87 | link | read | [MDN browser data for GPU](https://github.com/mdn/browser-compat-data/blob/main/api/GPU.json) | Q3 | WebGPU in Safari 26, Chrome 113, Android Chrome 121, partial Firefox 141 |
+| 88 | link | read | [WebKit features in Safari 26.0](https://webkit.org/blog/17333/webkit-features-in-safari-26-0/) | Q3 | WebGPU arrives on iOS with Safari 26 |
+| 89 | link | read | [WebKit bug 304810](https://bugs.webkit.org/show_bug.cgi?id=304810) | Q3 | Compiler memory leak on large asyncify WASM tied to ORT failures on iOS 26; still open |
+| 90 | link | read | [WebKit bug 300782](https://bugs.webkit.org/show_bug.cgi?id=300782) | Q3 | Pages caught in reload loops under memory pressure |
+| 91 | link | read | [WebKit bug 221530](https://bugs.webkit.org/show_bug.cgi?id=221530) | Q3 | Safari kills the tab instead of failing memory.grow |
+| 92 | link | read | [WebKit bug 255103](https://bugs.webkit.org/show_bug.cgi?id=255103) | Q3 | Shared WASM memory fails to allocate on iOS 16.4 |
+| 93 | link | read | [WebKit bug 269777](https://bugs.webkit.org/show_bug.cgi?id=269777) | Q3 | Old iPhone reached about 1 GB on first load of a WASM app |
+| 94 | link | read | [WebKit bug 256703](https://bugs.webkit.org/show_bug.cgi?id=256703) | Q3 | Tab killed on per-process limit at over 1.4 GB with a 46 MB WASM file |
+| 95 | link | read | [ONNX Runtime issue 33516](https://github.com/microsoft/onnxruntime/issues/33516) | Q3 | 36 MB model took 5.6 to 6 GB in WebKit with the default bundle, about 1 GB with the plain WASM bundle |
+| 96 | link | read | [ONNX Runtime issue 26827](https://github.com/microsoft/onnxruntime/issues/26827) | Q3 | JSEP and asyncify builds loop and grow on iOS 26; plain WASM reported unaffected |
+| 97 | link | read | [ONNX Runtime issue 33793](https://github.com/microsoft/onnxruntime/issues/33793) | Q3 | Device log shows a 2,048 MB hard limit per Safari tab, GPU memory included |
+| 98 | link | read | [ONNX Runtime issue 33795](https://github.com/microsoft/onnxruntime/issues/33795) | Q3 | 4-bit LLM layers are expanded on every CPU call; 0.3 tokens/s on an iPhone 16 Pro Max |
+| 99 | link | read | [ONNX Runtime issue 33753](https://github.com/microsoft/onnxruntime/issues/33753) | Q3 | A prompt near 900 tokens crashes Safari's GPU process on iOS 27; 3-second watchdog |
+| 100 | link | read | [ONNX Runtime issue 33426](https://github.com/microsoft/onnxruntime/issues/33426) | Q3 | Some models fail to load on Safari 16.4 to 17.4 since ORT 1.24 |
+| 101 | link | read | [Transformers.js issue 1827](https://github.com/huggingface/transformers.js/issues/1827) | Q3 | Large first download is held about twice in memory and kills the iPhone tab |
+| 102 | link | read | [Transformers.js issue 1836](https://github.com/huggingface/transformers.js/issues/1836) | Q3 | Long prompts, such as a pasted article, crash iOS Safari unless split small |
+| 103 | link | read | [Transformers.js issue 1242](https://github.com/huggingface/transformers.js/issues/1242) | Q3 | Long thread of iOS crashes; even MiniLM reported failing on iOS 26 with newer versions |
+| 104 | link | read | [WebLLM issue 753](https://github.com/mlc-ai/web-llm/issues/753) | Q3 | 135M model ran on iOS 26 but was too weak; 3B model killed the tab |
+| 105 | link | read | [LFM2-350M-Extract model card](https://huggingface.co/LiquidAI/LFM2-350M-Extract) | Q3 | Small extraction LLM; own metrics cover general documents, no resume score |
+| 106 | link | thin | [Qwen3-0.6B ONNX file list](https://huggingface.co/onnx-community/Qwen3-0.6B-ONNX) | Q3 | q4f16 file is 543 MB |
+| 107 | link | thin | [Qwen3.5-0.8B ONNX file list](https://huggingface.co/onnx-community/Qwen3.5-0.8B-ONNX) | Q3 | Text parts at q4f16 total about 556 MB |
+| 108 | code | read | [web-llm src/config.ts](https://github.com/mlc-ai/web-llm/blob/main/src/config.ts) | Q3 | Lists memory needs: SmolLM2-360M 376 MB, Qwen2.5-0.5B 945 MB, Qwen3-0.6B 1,403 MB; 4,096-token windows |
+| 109 | code | read | [resume-extract inference.ts](https://github.com/somus/resume-extract/blob/ce83da8d738d77d04f5b9fe70fc9861f6101fac2/src/inference.ts) | Q3 | Runs token classification through Transformers.js |
+| 110 | code | read | [resume-extract preprocess.ts](https://github.com/somus/resume-extract/blob/ce83da8d738d77d04f5b9fe70fc9861f6101fac2/src/preprocess.ts) | Q3 | Cleans text before the model sees it |
+| 111 | code | read | [resume-extract postprocess.ts](https://github.com/somus/resume-extract/blob/ce83da8d738d77d04f5b9fe70fc9861f6101fac2/src/postprocess.ts) | Q3 | Repairs and filters model spans with rules (read in part) |
+| 112 | code | read | [resume-extract section-detection.ts](https://github.com/somus/resume-extract/blob/ce83da8d738d77d04f5b9fe70fc9861f6101fac2/src/section-detection.ts) | Q3 | Sections come from heading rules, not the model |
+| 113 | code | read | [resume-extract chunking.ts](https://github.com/somus/resume-extract/blob/ce83da8d738d77d04f5b9fe70fc9861f6101fac2/src/chunking.ts) | Q3 | Splits long resumes to fit the token window |
+| 114 | code | read | [resume-extract grouping.ts](https://github.com/somus/resume-extract/blob/ce83da8d738d77d04f5b9fe70fc9861f6101fac2/src/grouping.ts) | Q3 | Joins title, company and date spans into jobs by rule (read in part) |
+| 115 | code | read | [resume-extract index.ts](https://github.com/somus/resume-extract/blob/ce83da8d738d77d04f5b9fe70fc9861f6101fac2/src/index.ts) | Q3 | Pipeline order: extract, sections, chunks, model, clean, group |
+| 116 | code | read | [transformers.js onnx backend](https://github.com/huggingface/transformers.js/blob/b29f6cbda02d484c65d5bd4c9603f8c5bbc16867/packages/transformers/src/backends/onnx.js) | Q3 | Imports the WebGPU ORT bundle even when the device is WASM (read in part) |
+| 117 | code | read | [transformers.js dtypes](https://github.com/huggingface/transformers.js/blob/b29f6cbda02d484c65d5bd4c9603f8c5bbc16867/packages/transformers/src/utils/dtypes.js) | Q3 | Default is q8 on WASM and fp32 on other devices |
+| 118 | code | read | [transformers.js token classification](https://github.com/huggingface/transformers.js/blob/b29f6cbda02d484c65d5bd4c9603f8c5bbc16867/packages/transformers/src/pipelines/token-classification.js) | Q3 | Returns no character offsets and truncates long input |
