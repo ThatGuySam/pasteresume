@@ -176,13 +176,17 @@ function startAdding(label = '') {
   go({ add: '1', edit: undefined })
   nextTick(() => {
     const target = label ? document.getElementById('answer-value') : labelInput.value
-    target?.focus()
+    target?.focus({ preventScroll: true })
+    window.scrollTo({ top: 0 })
   })
 }
 
 function startEditing(answer: Answer) {
   go({ edit: answer.id, add: undefined })
-  nextTick(() => document.getElementById('answer-value')?.focus())
+  nextTick(() => {
+    document.getElementById('answer-value')?.focus({ preventScroll: true })
+    window.scrollTo({ top: 0 })
+  })
 }
 
 function finishForm() {
@@ -290,7 +294,10 @@ onBeforeUnmount(() => {
   <section v-else class="stack">
     <div class="row between">
       <h1>Your answers</h1>
-      <button class="button" type="button" @click="go({ resume: '1', edit: undefined, add: undefined })">{{ data.resumeText ? 'Change resume' : 'Add resume' }}</button>
+      <div class="row">
+        <button class="button primary" type="button" @click="startAdding()">Add an answer</button>
+        <button class="button" type="button" @click="go({ resume: '1', edit: undefined, add: undefined })">{{ data.resumeText ? 'Change resume' : 'Add resume' }}</button>
+      </div>
     </div>
 
     <form v-if="view.adding || view.edit" class="card stack" @submit.prevent="finishForm" @keydown.esc="leaveForm">
@@ -311,16 +318,6 @@ onBeforeUnmount(() => {
         <button v-if="data.saved.some((a) => a.id === view.edit)" class="button quiet danger" type="button" @click="remove(view.edit)">Delete</button>
       </div>
     </form>
-    <div v-else class="stack-small">
-      <button class="button primary" type="button" @click="startAdding()">Add an answer</button>
-      <div v-if="unanswered.length" class="chips-block">
-        <p id="common-label" class="muted small">Questions forms often ask</p>
-        <div class="chips" role="group" aria-labelledby="common-label">
-          <button v-for="q in unanswered" :key="q" class="chip" type="button" @click="startAdding(q)">{{ q }}</button>
-        </div>
-      </div>
-    </div>
-
     <div class="stack-small">
       <label class="field">
         <span class="label">Find an answer</span>
@@ -348,6 +345,14 @@ onBeforeUnmount(() => {
             <button class="edit" type="button" :aria-label="`Edit ${answer.label}`" @click="startEditing(answer)">Edit</button>
           </li>
         </ul>
+      </div>
+    </section>
+
+    <section v-if="unanswered.length" class="stack-small" aria-labelledby="common-label">
+      <h2 id="common-label">Questions forms often ask</h2>
+      <p class="muted small">Write each answer once and it joins your list.</p>
+      <div class="chips">
+        <button v-for="q in unanswered" :key="q" class="chip" type="button" @click="startAdding(q)">{{ q }}</button>
       </div>
     </section>
 

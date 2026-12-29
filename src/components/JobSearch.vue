@@ -125,11 +125,11 @@ onBeforeUnmount(() => stopListening())
         <label v-for="p in periods" :key="p.id" class="chip"><input type="radio" name="period" :value="p.id" :checked="search.period === p.id" @change="setPeriod(p.id)">{{ p.label }}</label>
       </div>
     </fieldset>
+    <p class="muted small">Each one opens a Google search of hiring sites for that stretch of time.</p>
     <ul class="answers">
       <li v-for="result in results" :key="result.after" class="answer">
         <a class="copy" :href="result.href" target="_blank" rel="noopener">
           <span class="value strong">{{ result.label }}</span>
-          <span class="query">{{ result.query }}</span>
           <span class="state">Search Google</span>
         </a>
       </li>

@@ -1,7 +1,4 @@
+# The site runs on Cloudflare (see wrangler.jsonc). Netlify only keeps the last
+# version 1 build as a fallback, so it skips new builds.
 [build]
-  publish = "dist"
-  command = "npm run build"
-[[headers]]
-  for = "/assets/*"
-  [headers.values]
-    Cache-Control = "public, max-age=31536000, immutable"
+  ignore = "exit 0"

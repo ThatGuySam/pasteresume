@@ -12,5 +12,10 @@
     // Hashed files skip the Worker.
     "run_worker_first": ["/*", "!/_astro/*"]
   },
-  "workers_dev": true
+  "workers_dev": true,
+  // Routes sit in front of the old Netlify origin. Removing them brings the old site back.
+  "routes": [
+    { "pattern": "pasteresume.com/*", "zone_name": "pasteresume.com" },
+    { "pattern": "www.pasteresume.com/*", "zone_name": "pasteresume.com" }
+  ]
 }
